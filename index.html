@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;--surface:#13131a;--surface2:#1c1c28;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --text:#f0f0f5;--text2:#8888a0;--accent:#7c6fff;--accent2:#ff6b6b;--radius:18px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+header{position:sticky;top:0;z-index:100;background:rgba(10,10,15,0.85);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;height:64px}
+.logo{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;letter-spacing:-0.5px;color:var(--text)}
+.logo span{color:var(--accent)}
+main{padding:2.5rem 2rem 4rem;max-width:960px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem}
+.phone-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:1.25rem 1rem 1rem;display:flex;flex-direction:column;align-items:center;gap:10px;
+  transition:border-color .25s,transform .25s}
+.phone-card:hover{border-color:var(--border2);transform:translateY(-3px)}
+.phone-img-wrap{width:100%;height:200px;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;border-radius:12px;background:var(--surface2)}
+.phone-img-wrap img{width:100%;height:100%;object-fit:contain;transition:transform .3s}
+.phone-card:hover .phone-img-wrap img{transform:scale(1.05)}
+.phone-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;text-align:center;color:var(--text)}
+.add-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border2);background:var(--surface2);
+  color:var(--text);font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all .2s;margin-top:2px}
+.add-btn:hover{background:var(--accent);border-color:var(--accent);transform:scale(1.1) rotate(90deg)}
+.add-btn:active{transform:scale(0.93)}
+
+/* FULLSCREEN DETAIL */
+.detail-screen{position:fixed;inset:0;background:var(--bg);z-index:600;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;
+  opacity:0;pointer-events:none;transition:opacity .35s}
+.detail-screen.open{opacity:1;pointer-events:all}
+.detail-close{position:absolute;top:1.25rem;right:1.25rem;width:36px;height:36px;border-radius:50%;
+  background:var(--surface2);border:1px solid var(--border2);color:var(--text2);font-size:20px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.detail-close:hover{color:var(--text)}
+.detail-img{max-height:52vh;max-width:85vw;object-fit:contain;
+  transform:scale(0.9);transition:transform .4s cubic-bezier(0.34,1.2,0.64,1)}
+.detail-screen.open .detail-img{transform:scale(1)}
+.detail-name{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--text);text-align:center}
+.detail-options{display:flex;flex-direction:column;align-items:flex-start;gap:14px;width:100%;max-width:340px}
+.section-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);margin-bottom:4px}
+.color-row{display:flex;gap:10px}
+.color-dot{width:30px;height:30px;border-radius:50%;cursor:pointer;border:2.5px solid transparent;
+  outline:2.5px solid transparent;outline-offset:3px;transition:all .18s}
+.color-dot:hover{transform:scale(1.15)}
+.color-dot.active{outline-color:var(--accent)}
+.mem-row{display:flex;gap:8px;flex-wrap:wrap}
+.mem-btn{padding:7px 16px;border-radius:40px;border:1px solid var(--border2);background:transparent;
+  color:var(--text2);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s}
+.mem-btn:hover{color:var(--text);border-color:rgba(124,111,255,0.4)}
+.mem-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.confirm-btn{width:100%;max-width:340px;padding:14px;border-radius:14px;border:none;background:var(--accent);color:#fff;
+  font-family:'Syne',sans-serif;font-size:16px;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .2s,transform .15s}
+.confirm-btn:hover{opacity:.88}
+.confirm-btn:active{transform:scale(0.98)}
+
+/* SUCCESS */
+.success-screen{position:fixed;inset:0;background:var(--bg);z-index:3000;display:flex;
+  flex-direction:column;align-items:center;justify-content:center;gap:2rem;
+  opacity:0;pointer-events:none;transition:opacity .4s}
+.success-screen.show{opacity:1;pointer-events:all}
+
+.check-circle{width:110px;height:110px;border-radius:50%;border:3px solid var(--accent);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;transform:scale(0.4);transition:none}
+.success-screen.show .check-circle{
+  animation:popCircle .55s cubic-bezier(0.34,1.56,0.64,1) .1s forwards}
+@keyframes popCircle{
+  from{opacity:0;transform:scale(0.4)}
+  to{opacity:1;transform:scale(1)}
+}
+.check-mark{font-size:54px;line-height:1;color:var(--accent)}
+
+.truck-icon{font-size:52px;line-height:1;
+  opacity:0;transform:translateY(20px);transition:none}
+.success-screen.show .truck-icon{
+  animation:slideUp .5s cubic-bezier(0.34,1.3,0.64,1) .45s forwards}
+@keyframes slideUp{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+@media(max-width:600px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+  main{padding:1.5rem 1rem 3rem}
+  header{padding:0 1rem}
+  .detail-name{font-size:18px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Phones</div>
+</header>
+
+<main>
+  <div class="grid" id="grid"></div>
+</main>
+
+<!-- FULLSCREEN DETAIL -->
+<div class="detail-screen" id="detailScreen">
+  <button class="detail-close" onclick="closeDetail()">✕</button>
+  <img class="detail-img" id="detailImg" src="" alt="">
+  <p class="detail-name" id="detailName"></p>
+  <div class="detail-options">
+    <div style="width:100%">
+      <p class="section-label">Color</p>
+      <div class="color-row" id="colorRow"></div>
+    </div>
+    <div style="width:100%">
+      <p class="section-label">Storage</p>
+      <div class="mem-row" id="memRow"></div>
+    </div>
+  </div>
+  <button class="confirm-btn" onclick="confirmOrder()">✓ &nbsp;Confirm Order</button>
+</div>
+
+<!-- SUCCESS -->
+<div class="success-screen" id="successScreen">
+  <div class="check-circle">
+    <span class="check-mark">✓</span>
+  </div>
+  <span class="truck-icon">🚚</span>
+</div>
+
+<script>
+const PHONES = [
+  { id:1, name:'Xiaomi 14',         img:'https://fdn2.gsmarena.com/vv/pics/xiaomi/xiaomi-14-01.jpg' },
+  { id:2, name:'Huawei Pura 70 Pro', img:'https://i.ibb.co/fYJthmWX/535879066.webp' },
+  { id:3, name:'OnePlus 12',        img:'https://fdn2.gsmarena.com/vv/pics/oneplus/oneplus-12-2.jpg' },
+  { id:4, name:'Oppo Find X7',      img:'https://fdn2.gsmarena.com/vv/pics/oppo/oppo-find-x7-1.jpg' },
+  { id:5, name:'Vivo X100 Ultra',   img:'https://fdn2.gsmarena.com/vv/pics/vivo/vivo-x100-ultra-1.jpg' },
+  { id:6, name:'Realme GT 6',       img:'https://fdn2.gsmarena.com/vv/pics/realme/realme-gt6-1.jpg' },
+];
+
+const COLOR_OPTS = ['#111111','#e5e7eb','#2563eb','#16a34a','#9333ea'];
+const MEM_OPTS   = ['128 GB','256 GB','512 GB','1 TB'];
+let cart = null, selColor = 0, selMem = 0;
+
+function buildGrid(){
+  document.getElementById('grid').innerHTML = PHONES.map(p=>`
+    <div class="phone-card">
+      <div class="phone-img-wrap">
+        <img src="${p.img}" alt="${p.name}"
+          onerror="this.src='https://placehold.co/200x300/1c1c28/7c6fff?text=${encodeURIComponent(p.name)}'">
+      </div>
+      <p class="phone-name">${p.name}</p>
+      <button class="add-btn" onclick="addToCart(${p.id})">+</button>
+    </div>`).join('');
+}
+
+function addToCart(id){
+  cart = PHONES.find(x=>x.id===id);
+  selColor = 0; selMem = 0;
+  openDetail(id);
+}
+
+function openDetail(id){
+  const p = PHONES.find(x=>x.id===id);
+  if(!p) return;
+  cart = p;
+  document.getElementById('detailImg').src = p.img;
+  document.getElementById('detailImg').alt = p.name;
+  document.getElementById('detailName').textContent = p.name;
+  renderColorRow();
+  renderMemRow();
+  document.getElementById('detailScreen').classList.add('open');
+}
+
+function closeDetail(){
+  document.getElementById('detailScreen').classList.remove('open');
+}
+
+function renderColorRow(){
+  document.getElementById('colorRow').innerHTML = COLOR_OPTS.map((c,i)=>`
+    <div class="color-dot${i===selColor?' active':''}"
+      style="background:${c};${c==='#e5e7eb'?'border:1.5px solid #555;':''}"
+      onclick="pickColor(${i})"></div>`).join('');
+}
+
+function renderMemRow(){
+  document.getElementById('memRow').innerHTML = MEM_OPTS.map((m,i)=>`
+    <button class="mem-btn${i===selMem?' active':''}" onclick="pickMem(${i})">${m}</button>`).join('');
+}
+
+function pickColor(i){ selColor=i; renderColorRow(); }
+function pickMem(i)  { selMem=i;   renderMemRow(); }
+
+function confirmOrder(){
+  closeDetail();
+  cart = null;
+
+  const s = document.getElementById('successScreen');
+
+  // сбрасываем анимации перед показом
+  const circle = s.querySelector('.check-circle');
+  const truck  = s.querySelector('.truck-icon');
+  circle.style.animation = 'none';
+  truck.style.animation  = 'none';
+  circle.offsetHeight; // reflow
+  truck.offsetHeight;
+
+  s.classList.add('show');
+
+  // перезапускаем анимации
+  circle.style.animation = '';
+  truck.style.animation  = '';
+
+  setTimeout(()=> s.classList.remove('show'), 3200);
+}
+
+buildGrid();
+</script>
+</body>
+</html>
